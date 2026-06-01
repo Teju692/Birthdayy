@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dear Bestie💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  :root {
+    --pink: #ff6b9d;
+    --rose: #ff4d7e;
+    --coral: #ff8c69;
+    --gold: #ffd700;
+    --white: #ffffff;
+    --cream: #fff0f5;
+  }
+ 
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Quicksand', sans-serif;
+    cursor: pointer;
+    user-select: none;
+  }
+ 
+  /* ── SCENES ── */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.9s ease;
+    z-index: 1;
+  }
+  .scene.active { opacity: 1; pointer-events: all; }
+  .scene.fade-out { opacity: 0; pointer-events: none; }
+ 
+  /* ── PARTICLES CANVAS (background) ── */
+  #bgCanvas {
+    position: fixed; inset: 0;
+    z-index: 0;
+  }
+ 
+  /* ── SCENE 1: OPENING ── */
+  #scene1 { z-index: 2; }
+ 
+  .opening-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2rem, 7vw, 4.2rem);
+    color: #fff;
+    text-align: center;
+    line-height: 1.45;
+    padding: 0 1.5rem;
+    animation: glowPulse 2.4s ease-in-out infinite;
+    text-shadow:
+      0 0 12px rgba(255,107,157,0.8),
+      0 0 30px rgba(255,107,157,0.5),
+      0 0 60px rgba(255,107,157,0.3);
+  }
+ 
+  @keyframes glowPulse {
+    0%,100% { text-shadow: 0 0 12px rgba(255,107,157,0.8), 0 0 30px rgba(255,107,157,0.5), 0 0 60px rgba(255,107,157,0.3); }
+    50%      { text-shadow: 0 0 20px rgba(255,107,157,1),   0 0 50px rgba(255,107,157,0.8), 0 0 100px rgba(255,107,157,0.5); }
+  }
+ 
+  .tap-hint {
+    margin-top: 2.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.45);
+    animation: fadeInOut 2s ease-in-out infinite;
+    text-transform: uppercase;
+  }
+  @keyframes fadeInOut { 0%,100%{opacity:0.3} 50%{opacity:0.9} }
+ 
+  /* ── SCENE 2: DOT EXPAND ── */
+  #scene2 { z-index: 3; }
+  .magic-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 18px var(--pink), 0 0 40px var(--rose);
+    animation: dotBreathe 1.2s ease-in-out infinite;
+  }
+  @keyframes dotBreathe {
+    0%,100%{transform:scale(1)} 50%{transform:scale(1.5)}
+  }
+ 
+  /* ── SCENE 3: TREE CANVAS ── */
+  #scene3 { z-index: 4; flex-direction: row; align-items: center; justify-content: center; gap: 0; }
+  #treeCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+ 
+  /* ── MESSAGE ── */
+  #messageBox {
+    position: absolute;
+    left: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: min(320px, 40vw);
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+  }
+  #messageBox.visible { opacity: 1; }
+ 
+  .msg-line {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+    color: #fff;
+    line-height: 1.9;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    text-shadow: 0 0 10px rgba(255,107,157,0.6);
+  }
+  .msg-line.show { opacity: 1; transform: translateX(0); }
+ 
+  /* ── FOOTER ── */
+  #footer {
+    position: fixed; bottom: 1.2rem; left: 0; right: 0;
+    text-align: center;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.25);
+    z-index: 20;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 1.5s ease 2s;
+  }
+  #footer.show { opacity: 1; }
+  #footer span { color: rgba(255,107,157,0.6); }
+ 
+  /* ── BURST OVERLAY ── */
+  #burstCanvas {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 15;
+  }
+ 
+  /* ── MUSIC BUTTON ── */
+  #musicBtn {
+    position: fixed;
+    top: 1.1rem;
+    right: 1.2rem;
+    z-index: 30;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,107,157,0.55);
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.3s, background 0.3s, transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 0 10px rgba(255,107,157,0.2);
+    outline: none;
+  }
+  #musicBtn:hover {
+    border-color: rgba(255,107,157,0.9);
+    background: rgba(255,107,157,0.18);
+    box-shadow: 0 0 18px rgba(255,107,157,0.5);
+    transform: scale(1.08);
+  }
+  #musicBtn:active { transform: scale(0.95); }
+ 
+  #musicBtn svg {
+    width: 20px; height: 20px;
+    fill: rgba(255,255,255,0.85);
+    transition: fill 0.3s;
+  }
+  #musicBtn:hover svg { fill: #fff; }
+ 
+  /* playing state — subtle glow ring */
+  #musicBtn.playing {
+    border-color: rgba(255,107,157,0.85);
+    box-shadow: 0 0 0 3px rgba(255,107,157,0.18), 0 0 16px rgba(255,107,157,0.45);
+  }
+  #musicBtn.playing svg { fill: var(--pink); }
+ 
+  /* spin the note icon when playing */
+  @keyframes noteBounce {
+    0%,100%{ transform: rotate(-8deg) scale(1); }
+    50%    { transform: rotate(8deg)  scale(1.15); }
+  }
+  #musicBtn.playing svg { animation: noteBounce 1.6s ease-in-out infinite; }
+ 
+  /* ── MOBILE ── */
+  @media(max-width:600px){
+    #messageBox {
+      left: 50%; top: auto; bottom: 8%;
+      transform: translateX(-50%);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .msg-line { font-size: clamp(1rem, 4.5vw, 1.3rem); }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- Background ambient particles -->
+<canvas id="bgCanvas"></canvas>
+ 
+<!-- Burst overlay -->
+<canvas id="burstCanvas"></canvas>
+ 
+<!-- ── MUSIC TOGGLE BUTTON ── -->
+<button id="musicBtn" title="Toggle music" aria-label="Toggle music">
+  <!-- Music note icon (shown when music is OFF / paused) -->
+  <svg id="iconNote" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+  </svg>
+  <!-- Mute icon (shown when music is ON / playing) — hidden by default -->
+  <svg id="iconMute" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <path d="M3.41 2L2 3.41 8.37 9.78A4 4 0 0 0 10 17v.03L10 17a4 4 0 0 0 4-3.45l5.59 5.58L21 17.59l-9-9L3.41 2zM12 3v6.59l-2-2V7H6v10h2.41l1.59 1.59V17a4 4 0 0 0 0-8V3h4z"/>
+  </svg>
+</button>
+ 
+<!-- SCENE 1: Opening -->
+<div class="scene active" id="scene1">
+  <h1 class="opening-title">POV: it's her birthday 💖🥳</h1>
+  <p class="tap-hint">tap anywhere to begin</p>
+</div>
+ 
+<!-- SCENE 2: Dot -->
+<div class="scene" id="scene2">
+  <div class="magic-dot"></div>
+</div>
+ 
+<!-- SCENE 3: Tree + Message -->
+<div class="scene" id="scene3">
+  <canvas id="treeCanvas"></canvas>
+  <div id="messageBox">
+    <div class="msg-line">Hey Dear One ❤️</div>
+    <div class="msg-line">Happiest Birthday 🎈</div>
+    <div class="msg-line">May God bless you ✨</div>
+    <div class="msg-line">And give you many happiness 💖</div>
+    <div class="msg-line">Just saying... you're so special 💫</div>
+  </div>
+</div>
+ 
+<div id="footer">made with <span>♥</span> just for you</div>
+ 
+<audio id="bgMusic" loop>
+    <source src="music1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* ══════════════════════════════════════
+   BACKGROUND PARTICLE FIELD
+══════════════════════════════════════ */
+(function(){
+  const cv = document.getElementById('bgCanvas');
+  const ctx = cv.getContext('2d');
+  let W, H, pts = [];
+ 
+  function resize(){
+    W = cv.width  = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+ 
+  const COLORS = ['#ff6b9d','#ff4d7e','#ffd700','#fff0f5','#ff8c69'];
+  for(let i=0;i<90;i++){
+    pts.push({
+      x: Math.random()*2000-1000,
+      y: Math.random()*2000-1000,
+      r: Math.random()*1.8+0.4,
+      a: Math.random()*Math.PI*2,
+      sp: Math.random()*0.3+0.1,
+      dr: (Math.random()-0.5)*0.008,
+      col: COLORS[Math.floor(Math.random()*COLORS.length)],
+      op: Math.random()*0.5+0.15
+    });
+  }
+ 
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2, cy=H/2;
+    pts.forEach(p=>{
+      p.a += p.sp * 0.012;
+      p.r += p.dr;
+      if(p.r<0.3||p.r>2.5) p.dr*=-1;
+      const rx = cx + Math.cos(p.a)*300 + Math.sin(p.a*0.7)*200;
+      const ry = cy + Math.sin(p.a)*250 + Math.cos(p.a*0.5)*180;
+      ctx.beginPath();
+      ctx.arc(rx + (Math.random()-0.5)*2, ry + (Math.random()-0.5)*2, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.col;
+      ctx.globalAlpha = p.op * (0.5 + Math.sin(p.a*3)*0.5);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+ 
+/* ══════════════════════════════════════
+   MUSIC ENGINE
+══════════════════════════════════════ */
+let audioCtx   = null;
+let masterGain = null;
+let musicNodes = [];   // all oscillators so we can stop them
+
+let pluckTimer = null;
+ 
+function buildAudio(){
+  if(audioCtx) return; // already built
+  audioCtx   = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0;
+  masterGain.connect(audioCtx.destination);
+}
+ 
+function startMusicEngine(){
+  buildAudio();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+ 
+  masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  masterGain.gain.setValueAtTime(masterGain.gain.value, audioCtx.currentTime);
+  masterGain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 1.5);
+ 
+  // Only create oscillators once
+  if(musicNodes.length === 0){
+    const notes = [261.63, 329.63, 392, 523.25, 659.25, 783.99];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g   = audioCtx.createGain();
+      const pan = audioCtx.createStereoPanner();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.value = 0.06 / (i + 1);
+      pan.pan.value = (Math.random() * 2 - 1) * 0.4;
+      osc.connect(g); g.connect(pan); pan.connect(masterGain);
+      osc.start();
+      musicNodes.push(osc);
+ 
+      const lfo  = audioCtx.createOscillator();
+      const lfoG = audioCtx.createGain();
+      lfo.frequency.value = 0.3 + i * 0.07;
+      lfoG.gain.value = 1.5;
+      lfo.connect(lfoG); lfoG.connect(osc.frequency);
+      lfo.start();
+      musicNodes.push(lfo);
+    });
+  }
+ 
+  // Restart pluck loop
+  schedulePluck();
+}
+ 
+function stopMusicEngine(){
+  if(!masterGain) return;
+  masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  masterGain.gain.setValueAtTime(masterGain.gain.value, audioCtx.currentTime);
+  masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+  if(pluckTimer){ clearTimeout(pluckTimer); pluckTimer = null; }
+}
+ 
+function schedulePluck(){
+  if(!musicOn) return;
+  const notes = [261.63, 329.63, 392, 523.25, 659.25, 783.99];
+  const t    = audioCtx.currentTime;
+  const note = notes[Math.floor(Math.random() * notes.length)] * 2;
+  const osc2 = audioCtx.createOscillator();
+  const env  = audioCtx.createGain();
+  osc2.type = 'triangle';
+  osc2.frequency.value = note;
+  env.gain.setValueAtTime(0.12, t);
+  env.gain.exponentialRampToValueAtTime(0.001, t + 2.5);
+  osc2.connect(env); env.connect(masterGain);
+  osc2.start(t); osc2.stop(t + 2.5);
+  pluckTimer = setTimeout(schedulePluck, 1500 + Math.random() * 2000);
+}
+ 
+/* ── Music button UI sync ── */
+const music = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicBtn");
+const iconNote = document.getElementById("iconNote");
+const iconMute = document.getElementById("iconMute");
+
+let musicOn = false;
+
+function syncMusicUI() {
+    if (musicOn) {
+        musicBtn.classList.add("playing");
+        iconNote.style.display = "none";
+        iconMute.style.display = "block";
+    } else {
+        musicBtn.classList.remove("playing");
+        iconNote.style.display = "block";
+        iconMute.style.display = "none";
+    }
+}
+
+musicBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+
+    if (music.paused) {
+        music.play();
+        musicOn = true;
+    } else {
+        music.pause();
+        musicOn = false;
+    }
+
+    syncMusicUI();
+});
+ 
+/* ══════════════════════════════════════
+   SCENE MANAGER
+══════════════════════════════════════ */
+let currentScene = 1;
+ 
+function goScene(n){
+  document.querySelectorAll('.scene').forEach(s=>{ s.classList.remove('active','fade-out'); });
+  const prev = document.getElementById('scene'+currentScene);
+  const next = document.getElementById('scene'+n);
+  if(prev){ prev.classList.add('fade-out'); setTimeout(()=>prev.classList.remove('fade-out'),900); }
+  setTimeout(()=>{ if(next) next.classList.add('active'); }, 500);
+  currentScene = n;
+}
+ 
+/* ══════════════════════════════════════
+   SCENE 1 CLICK — auto-start music
+══════════════════════════════════════ */
+document.getElementById('scene1').addEventListener('click', () => {
+
+    if (!musicOn) {
+        music.play();
+        musicOn = true;
+        syncMusicUI();
+    }
+
+    goScene(2);
+
+    setTimeout(() => {
+        goScene(3);
+        startTreeAnimation();
+    }, 1800);
+
+});
+ 
+/* ══════════════════════════════════════
+   HEART-TREE CANVAS ANIMATION
+══════════════════════════════════════ */
+function startTreeAnimation(){
+  const cv = document.getElementById('treeCanvas');
+  const ctx = cv.getContext('2d');
+  let W, H;
+ 
+  function resize(){
+    W = cv.width  = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+ 
+  function heartPath(ctx, cx, cy, size){
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + size*0.3);
+    ctx.bezierCurveTo(cx, cy, cx - size, cy, cx - size, cy - size*0.4);
+    ctx.bezierCurveTo(cx - size, cy - size*1.1, cx, cy - size*1.1, cx, cy - size*0.5);
+    ctx.bezierCurveTo(cx, cy - size*1.1, cx + size, cy - size*1.1, cx + size, cy - size*0.4);
+    ctx.bezierCurveTo(cx + size, cy, cx, cy, cx, cy + size*0.3);
+    ctx.closePath();
+  }
+ 
+  const trunkSegs = [];
+  function buildTrunk(){
+    const base = { x: W/2, y: H*0.88 };
+    let cx=base.x, cy=base.y;
+    const totalH = H*0.42;
+    const steps = 28;
+    for(let i=0;i<steps;i++){
+      const t = i/steps;
+      const nx = cx + Math.sin(t*3.5)*6;
+      const ny = cy - (totalH/steps);
+      trunkSegs.push({ x1:cx,y1:cy,x2:nx,y2:ny, width: Math.max(2,12*(1-t*0.75)), prog:0, delay:i*40 });
+      cx=nx; cy=ny;
+    }
+  }
+  buildTrunk();
+ 
+  const branches = [];
+  function genBranches(){
+    const trunkTip = trunkSegs[trunkSegs.length-1];
+    const bx = trunkTip.x2, by = trunkTip.y2;
+    const angles = [-50,-30,-15,0,15,30,50,-45,45,-60,60];
+    angles.forEach((ang,i)=>{
+      const rad = (ang-90)*Math.PI/180;
+      const len = (H*0.13)*(1-Math.abs(ang)/120);
+      branches.push({
+        x1:bx, y1:by,
+        x2: bx + Math.cos(rad)*len,
+        y2: by + Math.sin(rad)*len,
+        width: Math.max(1.2, 4-Math.abs(ang)/30),
+        prog:0, delay: 1200 + i*80
+      });
+    });
+  }
+ 
+  const heartParticles = [];
+  const HEART_COLS = ['#ff6b9d','#ff4d7e','#ff8c69','#ffd700','#ffffff','#ffb6c1','#ff1744','#ff80ab'];
+ 
+  function generateHeartCloud(){
+    const cx = W/2, cy = H*0.33;
+    const R  = Math.min(W, H) * 0.28;
+    const count = window.innerWidth < 600 ? 220 : 380;
+    for(let i=0;i<count;i++){
+      const t = (Math.random()*2-1)*Math.PI;
+      const r = R*(0.7+Math.random()*0.35);
+      const hx = cx + r*(16*Math.pow(Math.sin(t),3))/17;
+      const hy = cy - r*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17;
+      heartParticles.push({
+        x:hx, y:hy,
+        tx:hx, ty:hy,
+        cx: cx + (Math.random()-0.5)*W*0.6,
+        cy: H*0.85 + Math.random()*H*0.1,
+        size: Math.random()*9+4,
+        col: HEART_COLS[Math.floor(Math.random()*HEART_COLS.length)],
+        prog: 0,
+        delay: 2000 + Math.random()*1800,
+        wobble: Math.random()*Math.PI*2,
+        wobbleSpeed: (Math.random()-0.5)*0.03
+      });
+    }
+  }
+ 
+  const sparkles = [];
+  function addSparkle(){
+    const cx = W/2, cy = H*0.33;
+    const R  = Math.min(W,H)*0.35;
+    sparkles.push({
+      x: cx + (Math.random()-0.5)*R*1.4,
+      y: cy + (Math.random()-0.5)*R*0.9,
+      a: Math.random()*Math.PI*2,
+      size: Math.random()*3+1,
+      life:0, maxLife:80+Math.random()*60,
+      col: HEART_COLS[Math.floor(Math.random()*HEART_COLS.length)]
+    });
+  }
+ 
+  let startTime = null;
+  let burstDone = false;
+ 
+  function easeInOut(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+  function easeOut(t){ return 1-(1-t)*(1-t); }
+ 
+  function draw(ts){
+    if(!startTime) startTime = ts;
+    const elapsed = ts - startTime;
+    ctx.clearRect(0,0,W,H);
+ 
+    trunkSegs.forEach(seg=>{
+      const local = elapsed - seg.delay;
+      if(local<0) return;
+      seg.prog = Math.min(1, local/120);
+      const p = easeOut(seg.prog);
+      const mx = seg.x1+(seg.x2-seg.x1)*p;
+      const my = seg.y1+(seg.y2-seg.y1)*p;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1,seg.y1);
+      ctx.lineTo(mx,my);
+      ctx.strokeStyle = `rgba(255,182,193,${0.7+p*0.3})`;
+      ctx.lineWidth = seg.width;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    });
+ 
+    if(elapsed > 1000){
+      branches.forEach(b=>{
+        const local = elapsed - b.delay;
+        if(local<0) return;
+        b.prog = Math.min(1, local/200);
+        const p = easeOut(b.prog);
+        ctx.beginPath();
+        ctx.moveTo(b.x1,b.y1);
+        ctx.lineTo(b.x1+(b.x2-b.x1)*p, b.y1+(b.y2-b.y1)*p);
+        ctx.strokeStyle = `rgba(255,182,193,${0.5+p*0.4})`;
+        ctx.lineWidth = b.width;
+        ctx.lineCap='round';
+        ctx.stroke();
+      });
+    }
+ 
+    heartParticles.forEach(hp=>{
+      const local = elapsed - hp.delay;
+      if(local<0) return;
+      hp.prog = Math.min(1, local/1200);
+      hp.wobble += hp.wobbleSpeed;
+      const p = easeInOut(hp.prog);
+      const x = hp.cx + (hp.tx-hp.cx)*p + Math.sin(hp.wobble)*3;
+      const y = hp.cy + (hp.ty-hp.cy)*p + Math.cos(hp.wobble*1.3)*2;
+      const alpha = Math.min(1, hp.prog*3) * (0.7+Math.sin(hp.wobble)*0.15);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = hp.col;
+      ctx.shadowColor = hp.col;
+      ctx.shadowBlur = 8;
+      heartPath(ctx, x, y, hp.size*0.55);
+      ctx.fill();
+      ctx.restore();
+    });
+ 
+    if(elapsed>3500 && Math.random()<0.15) addSparkle();
+    for(let i=sparkles.length-1;i>=0;i--){
+      const s=sparkles[i];
+      s.life++;
+      if(s.life>s.maxLife){ sparkles.splice(i,1); continue; }
+      const lt = s.life/s.maxLife;
+      const a = Math.sin(lt*Math.PI);
+      ctx.save();
+      ctx.globalAlpha = a*0.8;
+      ctx.fillStyle = s.col;
+      ctx.shadowColor = s.col;
+      ctx.shadowBlur = 12;
+      ctx.translate(s.x+Math.sin(s.life*0.12)*8, s.y-s.life*0.4);
+      ctx.rotate(s.a+s.life*0.05);
+      ctx.beginPath();
+      for(let k=0;k<8;k++){
+        const ang = (k*Math.PI/4);
+        const r = k%2===0 ? s.size : s.size*0.4;
+        k===0 ? ctx.moveTo(Math.cos(ang)*r, Math.sin(ang)*r)
+              : ctx.lineTo(Math.cos(ang)*r, Math.sin(ang)*r);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+ 
+    const allHeartsLanded = heartParticles.length > 0 &&
+      heartParticles.every(hp=>hp.prog>=0.98);
+    if(allHeartsLanded && !burstDone){
+      burstDone = true;
+      triggerBurst();
+      showMessage();
+      document.getElementById('footer').classList.add('show');
+    }
+ 
+    requestAnimationFrame(draw);
+  }
+ 
+  genBranches();
+  generateHeartCloud();
+  requestAnimationFrame(draw);
+}
+ 
+/* ══════════════════════════════════════
+   BURST EFFECT
+══════════════════════════════════════ */
+function triggerBurst(){
+  const cv = document.getElementById('burstCanvas');
+  const ctx = cv.getContext('2d');
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  const cx=cv.width/2, cy=cv.height*0.33;
+  const COLS=['#ff6b9d','#ff4d7e','#ffd700','#fff','#ff8c69','#ffb6c1','#ff1744'];
+  const pts=[];
+  for(let i=0;i<120;i++){
+    const ang=Math.random()*Math.PI*2;
+    const spd=Math.random()*7+2;
+    pts.push({
+      x:cx,y:cy,
+      vx:Math.cos(ang)*spd,
+      vy:Math.sin(ang)*spd-(Math.random()*4),
+      r:Math.random()*5+2,
+      col:COLS[Math.floor(Math.random()*COLS.length)],
+      life:0, maxLife:50+Math.random()*40
+    });
+  }
+  function animate(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    pts.forEach(p=>{
+      p.life++;
+      if(p.life>p.maxLife) return;
+      alive=true;
+      p.vy+=0.15;
+      p.x+=p.vx; p.y+=p.vy;
+      const a=1-p.life/p.maxLife;
+      ctx.save();
+      ctx.globalAlpha=a;
+      ctx.fillStyle=p.col;
+      ctx.shadowColor=p.col;
+      ctx.shadowBlur=8;
+      ctx.beginPath();
+      const s=p.r*0.55;
+      ctx.moveTo(p.x, p.y+s*0.3);
+      ctx.bezierCurveTo(p.x,p.y, p.x-s,p.y, p.x-s,p.y-s*0.4);
+      ctx.bezierCurveTo(p.x-s,p.y-s*1.1, p.x,p.y-s*1.1, p.x,p.y-s*0.5);
+      ctx.bezierCurveTo(p.x,p.y-s*1.1, p.x+s,p.y-s*1.1, p.x+s,p.y-s*0.4);
+      ctx.bezierCurveTo(p.x+s,p.y, p.x,p.y, p.x,p.y+s*0.3);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+    if(alive) requestAnimationFrame(animate);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  animate();
+}
+ 
+/* ══════════════════════════════════════
+   MESSAGE REVEAL
+══════════════════════════════════════ */
+function showMessage(){
+  const box = document.getElementById('messageBox');
+  box.classList.add('visible');
+  const lines = box.querySelectorAll('.msg-line');
+  lines.forEach((l,i)=>{
+    setTimeout(()=>l.classList.add('show'), 300+i*550);
+  });
+}
+ 
+</script>
+</body>
+</html>
